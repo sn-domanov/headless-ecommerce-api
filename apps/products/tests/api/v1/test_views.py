@@ -8,11 +8,7 @@ from rest_framework import status
 from rest_framework.test import APITestCase
 
 from apps.products.models import (
-    Brand,
-    Category,
-    Product,
-    Variant,
-    VariantImage,
+    Brand, Category, Product, Variant, VariantImage,
 )
 
 User = get_user_model()
@@ -58,11 +54,17 @@ class BrandViewSetTest(APITestCase):
         }
 
     # Read tests
-    def test_query_count(self):
+    def test_list_query_count(self):
         self.client.force_authenticate(self.staff)
 
         with self.assertNumQueries(1):
             self.client.get(self.list_url)
+
+    def test_detail_query_count(self):
+        self.client.force_authenticate(self.staff)
+
+        with self.assertNumQueries(1):
+            self.client.get(self.detail_url)
 
     # Write tests
     def test_non_staff_cannot_create_brand(self):
@@ -159,7 +161,7 @@ class CategoryViewSetTest(APITestCase):
         with self.assertNumQueries(1):
             self.client.get(self.list_url)
 
-    def test_retrieve_query_count(self):
+    def test_detail_query_count(self):
         self.client.force_authenticate(self.staff)
 
         with self.assertNumQueries(1):
@@ -249,7 +251,7 @@ class ProductViewSetTest(APITestCase):
         with self.assertNumQueries(4):
             self.client.get(self.list_url)
 
-    def test_retrieve_query_count(self):
+    def test_detail_query_count(self):
         self.client.force_authenticate(self.staff)
 
         # Product, variants, images
@@ -494,7 +496,7 @@ class VariantViewSetTest(APITestCase):
         with self.assertNumQueries(3):
             self.client.get(self.list_url)
 
-    def test_retrieve_query_count(self):
+    def test_detail_query_count(self):
         self.client.force_authenticate(self.staff)
 
         with self.assertNumQueries(2):
@@ -604,12 +606,18 @@ class VariantImageViewSetTest(APITestCase):
         }
 
     # Read tests
-    def test_query_count(self):
+    def test_list_query_count(self):
         self.client.force_authenticate(self.staff)
 
         # Total count from PageNumberPagination, variant images
         with self.assertNumQueries(2):
             self.client.get(self.list_url)
+
+    def test_detail_query_count(self):
+        self.client.force_authenticate(self.staff)
+
+        with self.assertNumQueries(1):
+            self.client.get(self.detail_url)
 
     def test_public_cannot_see_image_list(self):
         response = self.client.get(self.list_url)

@@ -46,7 +46,7 @@ class ProductListSerializer(ProductBaseReadSerializer):
 
 
 class ProductDetailSerializer(ProductBaseReadSerializer):
-    variants = VariantNestedSerializer(many=True, read_only=True)
+    variants = serializers.SerializerMethodField()
 
     class Meta(ProductBaseReadSerializer.Meta):
         model = Product
@@ -54,6 +54,13 @@ class ProductDetailSerializer(ProductBaseReadSerializer):
             "description",
             "variants",
         ]
+
+    def get_variants(self, obj):
+        variants = getattr(obj, "visible_variants", None)
+        if variants is None:
+            variants = obj.variants.all()  # fallback if no prefetch
+
+        return VariantNestedSerializer(variants, many=True).data
 
 
 class ProductBaseWriteSerializer(serializers.ModelSerializer):

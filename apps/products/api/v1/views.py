@@ -171,7 +171,7 @@ class ProductViewSet(WriteReturnDetailSerializerMixin, viewsets.ModelViewSet):
     # N.B. Using method also avoids accidental queryset reuse if the class is subclassed later
     def get_queryset(self):
         qs = Product.objects.all().order_by("-created_at")
-        variant_qs = Variant.objects.all().order_by("sku")
+        variant_qs = Variant.objects.all().order_by("sku").with_images()
         variant_images_qs = VariantImage.objects.all().order_by("order", "id")
         variants_count = Count("variants")
 
@@ -186,9 +186,7 @@ class ProductViewSet(WriteReturnDetailSerializerMixin, viewsets.ModelViewSet):
             Prefetch(
                 "variants",
                 to_attr="visible_variants",
-                queryset=variant_qs.prefetch_related(
-                    Prefetch("images", queryset=variant_images_qs)
-                ),
+                queryset=variant_qs,
             )
         )
         qs = qs.annotate(variants_count=variants_count)

@@ -241,13 +241,20 @@ class ProductViewSetTest(APITestCase):
         }
 
     # Read tests
-    def test_query_count(self):
+    def test_list_query_count(self):
         self.client.force_authenticate(self.staff)
 
         # Or use `with CaptureQueriesContext(connection) as ctx`
         # Total count from PageNumberPagination, products, prefetched variants, prefetched images
         with self.assertNumQueries(4):
             self.client.get(self.list_url)
+
+    def test_retrieve_query_count(self):
+        self.client.force_authenticate(self.staff)
+
+        # Product, variants, images
+        with self.assertNumQueries(3):
+            self.client.get(self.detail_url)
 
     def test_public_sees_only_active_products(self):
         response = self.client.get(self.list_url)
@@ -480,12 +487,18 @@ class VariantViewSetTest(APITestCase):
         }
 
     # Read tests
-    def test_query_count(self):
+    def test_list_query_count(self):
         self.client.force_authenticate(self.staff)
 
         # Total count from PageNumberPagination, variants, prefetched images
         with self.assertNumQueries(3):
             self.client.get(self.list_url)
+
+    def test_retrieve_query_count(self):
+        self.client.force_authenticate(self.staff)
+
+        with self.assertNumQueries(2):
+            self.client.get(self.detail_url)
 
     def test_public_cannot_see_variant_list(self):
         response = self.client.get(self.list_url)

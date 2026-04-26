@@ -152,6 +152,19 @@ class CategoryViewSetTest(APITestCase):
         self.assertIn("parent_slug", response.data)
         self.assertIn("parent_name", response.data)
 
+    # Read tests
+    def test_list_query_count(self):
+        self.client.force_authenticate(self.staff)
+
+        with self.assertNumQueries(1):
+            self.client.get(self.list_url)
+
+    def test_retrieve_query_count(self):
+        self.client.force_authenticate(self.staff)
+
+        with self.assertNumQueries(1):
+            self.client.get(self.detail_url)
+
 
 class ProductViewSetTest(APITestCase):
     def setUp(self):

@@ -124,12 +124,28 @@ class BrandViewSet(WriteReturnDetailSerializerMixin, viewsets.ModelViewSet):
 
 class CategoryViewSet(WriteReturnDetailSerializerMixin, viewsets.ModelViewSet):
     permission_classes = [IsStaffOrReadOnly]
-
-    # TODO this introduces N+1 to Category queryset. Fix for treebeard
-    queryset = Category.objects.all()
     lookup_field = "slug"
     pagination_class = None
     detail_serializer_class = CategoryDetailSerializer
+
+    # Cache category tree
+    def get_tree_cached(self):
+        if not hasattr(self, "_category_tree"):
+            self._category_tree = list(Category.get_tree())
+        return self._category_tree
+
+    def get_queryset(self):
+        if self.action == "list":
+            return self.get_tree_cached()
+        return Category.objects.all()
+
+    def get_serializer_context(self):
+        ctx = super().get_serializer_context()
+
+        if self.action == "list":
+            ctx["node_map"] = {node.path: node for node in self.get_tree_cached()}
+
+        return ctx
 
     def get_serializer_class(self):
         if self.action == "list":

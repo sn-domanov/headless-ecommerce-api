@@ -1,6 +1,7 @@
 import uuid6
 from autoslug import AutoSlugField
 from django.db import models
+from django.db.models import Prefetch
 from treebeard.mp_tree import MP_Node
 
 
@@ -81,6 +82,15 @@ class VariantQuerySet(models.QuerySet):
     def active(self):
         return self.filter(is_active=True, product__is_active=True)
 
+    def with_images(self):
+        return self.prefetch_related(
+            Prefetch(
+                "images",
+                queryset=VariantImage.objects.active().order_by("order", "id"),
+                to_attr="prefetched_images",
+            )
+        )
+
 
 class Variant(models.Model):
     product = models.ForeignKey(
@@ -107,6 +117,13 @@ class Variant(models.Model):
 
     @property
     def primary_image(self):
+        images = getattr(self, "prefetched_images", None)
+
+        # If prefetched
+        if images is not None:
+            # Return None if prefetch is empty list
+            return images[0] if images else None
+
         return self.images.active().order_by("order", "id").first()
 
 

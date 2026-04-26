@@ -61,4 +61,5 @@ class VariantNestedSerializer(serializers.ModelSerializer):
 
     def get_image(self, obj):
         image = obj.primary_image
+
         return VariantImageNestedSerializer(image).data if image else None
